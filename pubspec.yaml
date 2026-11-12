@@ -5,21 +5,21 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.13.3
+  sdk: ^3.14.0
 
 dependencies:
   flutter:
     sdk: flutter
 
-  material_ui: ^1.8.0
+  material_ui: ^1.11.0
 
   provider: ^6.1.5+1
   rxdart: ^0.28.0
 
-  firebase_core: ^4.15.0
-  cloud_firestore: ^6.10.0
-  firebase_auth: ^6.7.0
-  firebase_storage: ^13.6.0
+  firebase_core: ^5.1.0
+  cloud_firestore: ^7.1.0
+  firebase_auth: ^7.0.1
+  firebase_storage: ^14.0.1
 
   google_fonts: ^9.0.0
   google_sign_in: ^7.2.0
@@ -36,6 +36,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  flutter_launcher_icons: ^0.14.4
 
   flutter_lints: ^6.0.0
 
@@ -48,6 +49,7 @@ flutter:
      - assets/images/
      - assets/category/
      - assets/gift_reasons/
+     - assets/icon/app_icon.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
@@ -74,3 +76,10 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/app_icon.png"
+  remove_alpha_ios: true
