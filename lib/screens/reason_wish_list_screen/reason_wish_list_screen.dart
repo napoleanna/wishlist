@@ -12,6 +12,7 @@ class ReasonWishListScreen extends StatelessWidget {
   final String title;
   final String userId;
 
+
   const ReasonWishListScreen({
     super.key,
     required this.listId,
@@ -46,6 +47,7 @@ class ReasonWishListScreen extends StatelessWidget {
                 ReasonWishListHeader(
                   title: title,
                   wishCount: wishes.length,
+                  onDelete: () => _confirmAndDeleteWishlist(context, firestoreService),
                 ),
 
                 Expanded(
@@ -132,6 +134,43 @@ class ReasonWishListScreen extends StatelessWidget {
           userId: userId,
           existingWish: wish,
         ),
+      ),
+    );
+  }
+
+  void _confirmAndDeleteWishlist(BuildContext context, FirestoreService firestoreService) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete Wishlist'),
+        content: Text('Are you sure you want to delete "$title" and all its contents?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(context);
+              try {
+                await firestoreService.deleteWishlist(userId, listId);
+                if (context.mounted) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Wishlist deleted')),
+                  );
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Error: $e')),
+                  );
+                }
+              }
+            },
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+          ),
+        ],
       ),
     );
   }

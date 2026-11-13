@@ -27,22 +27,34 @@ class SettingTile extends StatelessWidget {
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
-            offset: const Offset(0, 4)
+            offset: const Offset(0, 4),
           ),
-        ]
+        ],
       ),
-      child: ListTile(
-        leading: Icon(icon, color: const Color(0xFF6d66b1)),
-        title: Text(
-          title,
-          style: TextStyle(
-            color: contentColor,
-            fontWeight: FontWeight.w500
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          leading: Icon(
+            icon,
+            color: const Color(0xFF6d66b1),
           ),
+          title: Text(
+            title,
+            style: TextStyle(
+              color: contentColor,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          trailing: trailing ??
+              const Icon(
+                Icons.chevron_right,
+                color: Colors.grey,
+                size: 20,
+              ),
+          onTap: onTap,
         ),
-        trailing: trailing
-            ?? const Icon(Icons.chevron_right, color: Colors.grey, size: 20),
-        onTap: onTap,
       ),
     );
   }

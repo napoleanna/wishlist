@@ -45,15 +45,6 @@ class _LoginScreenState extends State<LoginScreen> {
           email: emailController.text,
           password: passwordController.text,
       );
-
-      if (!mounted) return;
-
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const HomeScreen(),
-        ),
-      );
     } catch (e) {
       _showError('Login error: $e');
     } finally {
@@ -73,14 +64,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (result == null) return;
 
-      if (!mounted) return;
-
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const HomeScreen(),
-        ),
-      );
     } catch (e) {
       _showError('Google sign in error: $e');
     } finally {

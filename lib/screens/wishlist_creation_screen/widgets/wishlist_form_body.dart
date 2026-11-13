@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:wishlist/screens/wishlist_creation_screen/widgets/wishlist_header_avatar.dart';
+import 'package:wishlist/screens/wishlist_creation_screen/widgets/wishlist_name_input.dart';
+import 'package:wishlist/screens/wishlist_creation_screen/widgets/wishlist_image_picker.dart';
 
 class WishlistFormBody extends StatelessWidget {
   final GlobalKey<FormState> formKey;
@@ -7,6 +10,7 @@ class WishlistFormBody extends StatelessWidget {
   final bool enableReservations;
   final bool isSaving;
   final ValueChanged<String> onTitleChanged;
+  final ValueChanged<String> onImageSelected;
   final ValueChanged<bool> onReservationsChanged;
   final VoidCallback onSave;
 
@@ -18,6 +22,7 @@ class WishlistFormBody extends StatelessWidget {
     required this.enableReservations,
     required this.isSaving,
     required this.onTitleChanged,
+    required this.onImageSelected,
     required this.onReservationsChanged,
     required this.onSave,
   });
@@ -25,58 +30,30 @@ class WishlistFormBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    final customButtonColor = Color(0xFF7C64D1);
-    final secondaryTextColor = isDarkMode ? Colors.white60 : Colors.black54;
-    final cardColor = isDarkMode ? Colors.white.withValues(alpha: 0.05)
-        : Colors.white;
-    final customTextColor = isDarkMode ? Colors.white
-        : const Color(0xFF140A37);
+    final customButtonColor = const Color(0xFF7C64D1);
+    final cardColor = isDarkMode ? Colors.white.withValues(alpha: 0.05) : Colors.white;
+    final customTextColor = isDarkMode ? Colors.white : const Color(0xFF140A37);
 
     return Form(
       key: formKey,
       child: Column(
         children: [
-          const SizedBox(height: 10),
-          Center(
-            child: Container(
-            height: 130,
-            width: 130,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF8A7FE4).withValues(
-                      alpha: isDarkMode ? 0.25 : 0.4),
-                  blurRadius: 30,
-                  spreadRadius: 5,
-                ),
-              ],
-            ),
-              child: Image.asset(
-                'assets/images/gift_box_screensaver.png',
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) => const Icon(
-                  Icons.card_giftcard,
-                  size: 64,
-                  color: Color(0xFF6d66b1),
-                ),
-            ),
+          // 1. Верхняя аватарка и заголовок
+          WishlistHeaderAvatar(
+            selectedImage: selectedImage,
+            isDarkMode: isDarkMode,
           ),
+          const SizedBox(height: 20),
+
+          // 2. Поле ввода названия
+          WishlistNameInput(
+            titleController: titleController,
+            onTitleChanged: onTitleChanged,
+            isDarkMode: isDarkMode,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
 
-          Center(
-            child: Text(
-              'Create wish list',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: customTextColor,
-            ),
-           ),
-          ) ,
-          const SizedBox(height: 28),
-
+          // 3. Карусель выбора аватаров
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
@@ -85,57 +62,24 @@ class WishlistFormBody extends StatelessWidget {
               boxShadow: isDarkMode ? [] : [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.03),
-                  blurRadius: 10, offset: const Offset(0, 4))],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Wish list Name',
-                style: TextStyle(fontWeight: FontWeight.bold,
-                color: customTextColor,
-                fontSize: 15,
-                 ),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: titleController,
-                  textCapitalization: TextCapitalization.sentences,
-                  style: TextStyle(
-                    color: isDarkMode ? Colors.white : Colors.black87,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: 'e.g. New Year 2026, My wishes',
-                    hintStyle: TextStyle(
-                      color: secondaryTextColor.withValues(alpha: 0.6),
-                    ),
-                    filled: true,
-                    fillColor: isDarkMode
-                        ? Colors.white10
-                        : Colors.purple.shade50.withValues(alpha: 0.5),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide.none,
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      vertical: 14, horizontal: 16,
-                    ),
-                  ),
-                  onChanged: onTitleChanged,
-                  validator: (value) =>
-                      value == null || value.trim().isEmpty
-                      ? 'Please enter a name'
-                      : null,
-                ),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                )
               ],
             ),
+            child: WishlistImagePicker(
+              selectedImage: selectedImage,
+              onImageSelected: onImageSelected,
+            ),
           ),
+          const SizedBox(height: 16),
 
-         const SizedBox(height: 16),
+          // 4. Переключатель резерваций
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: cardColor,
-                borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(24),
               boxShadow: isDarkMode ? [] : [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.02),
@@ -147,57 +91,59 @@ class WishlistFormBody extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Enable Reservations',
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: customTextColor )),
-                        Text('See when someone has reserved a wish?',
-                            style: TextStyle(
-                                color: customTextColor, fontSize: 12)),
-                      ],
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Enable Reservations',
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: customTextColor)),
+                      Text('See when someone has reserved a wish?',
+                          style: TextStyle(
+                              color: customTextColor, fontSize: 12)),
+                    ],
+                  ),
                 ),
                 Switch.adaptive(
-                    value: enableReservations,
-                    onChanged: onReservationsChanged,
-                    activeTrackColor: customButtonColor,
-                    activeThumbColor: Colors.white,
-                    inactiveTrackColor: isDarkMode ? Colors.white12
-                        : Colors.black12,
+                  value: enableReservations,
+                  onChanged: onReservationsChanged,
+                  activeTrackColor: customButtonColor,
+                  activeThumbColor: Colors.white,
+                  inactiveTrackColor: isDarkMode ? Colors.white12 : Colors.black12,
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 40),
+          const SizedBox(height: 30),
+
+          // 5. Кнопка сохранения
           SizedBox(
             width: double.infinity,
             height: 56,
             child: ElevatedButton(
-                onPressed: onSave,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: customButtonColor,
-                  elevation: 2,
-                  shadowColor: customButtonColor.withValues(alpha: 0.4),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24)),
-                ),
-                child: isSaving 
-                 ? const CircularProgressIndicator(color: Colors.white)
-                 : const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.add, color: Colors.white, size: 25),
-                      SizedBox(width: 8),
-                      Text('Create List', style: TextStyle(
-                           fontSize: 18,
-                           color: Colors.white,
-                           fontWeight: FontWeight.bold)),
+              onPressed: onSave,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: customButtonColor,
+                elevation: 2,
+                shadowColor: customButtonColor.withValues(alpha: 0.4),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24)),
+              ),
+              child: isSaving
+                  ? const CircularProgressIndicator(color: Colors.white)
+                  : const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.add, color: Colors.white, size: 25),
+                  SizedBox(width: 8),
+                  Text('Create List',
+                      style: TextStyle(
+                          fontSize: 18,
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold)),
                 ],
+              ),
             ),
-           ),
           )
         ],
       ),

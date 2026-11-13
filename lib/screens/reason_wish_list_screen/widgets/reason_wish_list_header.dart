@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 class ReasonWishListHeader extends StatelessWidget {
   final String title;
   final int wishCount;
+  final VoidCallback onDelete;
 
   const ReasonWishListHeader({
     super.key,
     required this.title,
     required this.wishCount,
+    required this.onDelete,
   });
 
   @override
@@ -48,11 +50,35 @@ class ReasonWishListHeader extends StatelessWidget {
               ],
             ),
           ),
+          _buildDeleteButton(context),
 
-          const SizedBox(
-            width: 44,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDeleteButton(BuildContext context) {
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.65),
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF8E6BBE).withValues(alpha: 0.10),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
+      ),
+      child: IconButton(
+        icon: const Icon(
+          Icons.delete_outline,
+          size: 20,
+          color: Colors.redAccent,
+        ),
+        onPressed: onDelete,
       ),
     );
   }

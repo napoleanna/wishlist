@@ -5,7 +5,6 @@ class Wishlist {
   final String userId;
   final String title;
   final String? image;
-  final String reason;
   final bool enableReservations;
   final DateTime createdAt;
 
@@ -14,7 +13,6 @@ class Wishlist {
     required this.userId,
     required this.title,
     this.image,
-    this.reason = '',
     this.enableReservations = false,
     DateTime? createdAt,
 }) : createdAt = createdAt ?? DateTime.now();
@@ -24,7 +22,6 @@ class Wishlist {
      'userId' : userId,
      'title' : title,
      'image' : image,
-     'reason': reason,
      'enableReservations' : enableReservations,
      'createdAt' : Timestamp.fromDate(createdAt),
    };
@@ -35,7 +32,6 @@ class Wishlist {
         id: id,
         userId: map['userId'] ?? '',
         title: map['title'] ?? '',
-        reason: map['reason'] ?? '',
         image: map['image'],
         enableReservations: map['enableReservations'] ?? false,
         createdAt: map['createdAt'] != null
@@ -49,7 +45,6 @@ class Wishlist {
     String? userId,
     String? title,
     String? image,
-    String? reason,
     bool? enableReservations,
     DateTime? createdAt,
 }) {
@@ -57,13 +52,9 @@ class Wishlist {
         id: id ?? this.id,
         userId: userId ?? this.userId,
         title: title ?? this.title,
-        reason: reason ?? this.reason,
         image: image ?? this.image,
         enableReservations: enableReservations ?? this.enableReservations,
         createdAt: createdAt ?? this.createdAt,
     );
  }
-
-
-
 }

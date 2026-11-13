@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:wishlist/data/gift_reasons.dart';
+import 'package:wishlist/firebase_data/firestore_service.dart';
 import 'package:wishlist/models/reason_tile.dart';
 import 'package:wishlist/models/wish_list.dart';
 import 'package:wishlist/screens/reason_wish_list_screen/reason_wish_list_screen.dart';
@@ -51,12 +52,16 @@ class _MyWishesListState extends State<MyWishesList>
           ),
           itemCount: activeLists.length,
           itemBuilder: (context, index) {
-            return ReasonTile(
-              reason: activeLists[index].title,
-              imagePath:
-                  GiftReasonHelper.reasonImages[activeLists[index].reason] ??
-                  'assets/gift_reasons/other_occasion.webp',
-              onTap: () => _navigateToReasonScreen(activeLists[index]),
+            final wishlist = activeLists[index];
+            return GestureDetector(
+              onLongPress: () => _showDeleteWishlistDialog(context, wishlist),
+              child: ReasonTile(
+                reason: wishlist.title,
+                imagePath: wishlist.image ??
+                    GiftReasonHelper.reasonImages[wishlist.title] ??
+                    'assets/images/gift_box_screensaver.png',
+                onTap: () => _navigateToReasonScreen(wishlist),
+              ),
             );
           },
         );
@@ -90,6 +95,42 @@ class _MyWishesListState extends State<MyWishesList>
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => WishCreationScreen(userId: userId)),
+    );
+  }
+
+  void _showDeleteWishlistDialog(BuildContext context, Wishlist wishlist) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete Wishlist'),
+        content: Text('Are you sure you want to delete "${wishlist.title}"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(context);
+              try {
+                await FirestoreService().deleteWishlist(widget.currentUserId, wishlist.id);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Wishlist deleted successfully')),
+                  );
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Failed to delete: $e')),
+                  );
+                }
+              }
+            },
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
     );
   }
 }

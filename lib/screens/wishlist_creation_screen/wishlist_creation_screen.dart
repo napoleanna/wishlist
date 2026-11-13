@@ -4,8 +4,6 @@ import 'package:wishlist/firebase_data/firestore_service.dart';
 import 'package:wishlist/models/wish_list.dart';
 import 'package:wishlist/screens/wishlist_creation_screen/widgets/wishlist_form_body.dart';
 
-
-
 class WishlistCreationScreen extends StatefulWidget {
   final String userId;
 
@@ -24,22 +22,7 @@ class _WishlistCreationScreenState extends State<WishlistCreationScreen> {
   bool _enableReservations = false;
   bool _isSaving = false;
 
-  void _updateSelectedImage(String title) {
-    final normalizedTitle = title.trim().toLowerCase();
 
-    String? image;
-
-    for (final entry in GiftReasonHelper.reasonImages.entries) {
-      if (entry.key.toLowerCase() == normalizedTitle) {
-        image = entry.value;
-        break;
-      }
-    }
-
-    setState(() {
-      _selectedImage = image;
-    });
-  }
 
   Future<void> _saveWishlist() async {
     if (!_formKey.currentState!.validate()) return;
@@ -80,9 +63,6 @@ class _WishlistCreationScreenState extends State<WishlistCreationScreen> {
   @override
   void initState() {
     super.initState();
-    _titleController.addListener(() {
-      _updateSelectedImage(_titleController.text);
-    });
   }
 
   @override
@@ -112,16 +92,18 @@ class _WishlistCreationScreenState extends State<WishlistCreationScreen> {
           isSaving: _isSaving,
           onTitleChanged: (val) {
             _titleController.text = val;
-            _updateSelectedImage(val);
           },
           onReservationsChanged: (val) => setState(() => _enableReservations = val),
+          onImageSelected: (image) {
+            setState(() {
+              _selectedImage = image;
+            });
+          },
           onSave: _saveWishlist,
         ),
       ),
     );
   }
-
-
 }
 
 
