@@ -31,9 +31,10 @@ class ReasonWishListHeader extends StatelessWidget {
                 Text(
                   'Wishes for $title',
                   textAlign: TextAlign.center,
+                  maxLines: 2,
                   style: const TextStyle(
                     color: Color(0xFF604580),
-                    fontSize: 24,
+                    fontSize: 22,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

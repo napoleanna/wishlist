@@ -44,7 +44,7 @@ class _MyWishesListState extends State<MyWishesList>
         if (activeLists.isEmpty) return _buildEmptyState();
 
         return GridView.builder(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 120),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
             crossAxisSpacing: 10,
@@ -53,13 +53,16 @@ class _MyWishesListState extends State<MyWishesList>
           itemCount: activeLists.length,
           itemBuilder: (context, index) {
             final wishlist = activeLists[index];
+            final String displayImage = (
+                wishlist.image != null && wishlist.image!.isNotEmpty)
+                ? wishlist.image!
+                : (GiftReasonHelper.reasonImages[wishlist.title] ??
+                'assets/images/gift_box_screensaver.png');
             return GestureDetector(
               onLongPress: () => _showDeleteWishlistDialog(context, wishlist),
               child: ReasonTile(
                 reason: wishlist.title,
-                imagePath: wishlist.image ??
-                    GiftReasonHelper.reasonImages[wishlist.title] ??
-                    'assets/images/gift_box_screensaver.png',
+                imagePath: displayImage,
                 onTap: () => _navigateToReasonScreen(wishlist),
               ),
             );

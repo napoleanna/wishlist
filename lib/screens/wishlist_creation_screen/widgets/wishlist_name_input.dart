@@ -45,6 +45,7 @@ class WishlistNameInput extends StatelessWidget {
           const SizedBox(height: 12),
           TextFormField(
             controller: titleController,
+            maxLength: 22,
             textCapitalization: TextCapitalization.sentences,
             style: TextStyle(
               color: isDarkMode ? Colors.white : Colors.black87,

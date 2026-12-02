@@ -19,7 +19,7 @@ class WishlistImagePicker extends StatelessWidget {
     'assets/gift_reasons/valentine_day.webp',
     'assets/gift_reasons/other_occasion.webp',
     'assets/gift_reasons/just_because.webp',
-    'assets/images/gift_box_screensaver.png',
+    'assets/images/present.png',
   ];
 
   @override

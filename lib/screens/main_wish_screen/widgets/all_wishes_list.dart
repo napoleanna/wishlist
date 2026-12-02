@@ -43,7 +43,7 @@ class _AllWishesListState extends State<AllWishesList>
         }
 
         return ListView.builder(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.fromLTRB(10, 10, 10, 120),
           itemCount: wishes.length,
           itemBuilder: (context, index) => WishCard(
             wish: wishes[index],

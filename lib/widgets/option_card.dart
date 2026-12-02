@@ -6,6 +6,9 @@ class OptionCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final VoidCallback onTap;
+  final double imageOpacity;
+  final double imageRight;
+  final double imageBottom;
 
   const OptionCard({
     super.key,
@@ -14,6 +17,9 @@ class OptionCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.imageOpacity = 0.9,
+    this.imageRight = -20,
+    this.imageBottom = -20,
   });
 
   @override
@@ -39,10 +45,10 @@ class OptionCard extends StatelessWidget {
         child: Stack(
           children: [
             Positioned(
-              right: -20,
-              bottom: -20,
+              right: imageRight,
+              bottom: imageBottom,
               child: Opacity(
-                opacity: 0.9,
+                opacity: imageOpacity,
                 child: Image.asset(
                   imagePath,
                   height: cardHeight + 40,

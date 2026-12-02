@@ -18,7 +18,7 @@ class _WishlistCreationScreenState extends State<WishlistCreationScreen> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _titleController = TextEditingController();
 
-  String? _selectedImage;
+  String? _selectedImage = 'assets/images/present.png';
   bool _enableReservations = false;
   bool _isSaving = false;
 

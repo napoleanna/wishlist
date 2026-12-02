@@ -15,8 +15,13 @@ class AddMenuBottomSheet extends StatelessWidget {
 
     final pinkGradient = LinearGradient(
       colors: isDark
-          ? [AppColors.pinkDarkStart, AppColors.pinkDarkEnd]
-          : [AppColors.pinkLightStart, AppColors.pinkLightEnd],
+          ? [AppColors.pinkDarkStart.withValues(alpha: 0.75),
+             AppColors.pinkDarkEnd.withValues(alpha: 0.75),
+             ]
+          : [
+        AppColors.pinkLightStart.withValues(alpha: 0.72),
+        AppColors.pinkLightEnd.withValues(alpha: 0.72),
+           ],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
     );
@@ -44,6 +49,7 @@ class AddMenuBottomSheet extends StatelessWidget {
             OptionCard(
               gradient: pinkGradient,
               imagePath: 'assets/images/gift_box.png',
+              imageOpacity: 0.75,
               title: 'Add a New Wish',
               subtitle: 'Create a detailed wish item',
               onTap: () {
@@ -59,8 +65,10 @@ class AddMenuBottomSheet extends StatelessWidget {
             const SizedBox(height: 20),
             OptionCard(
               gradient: purpleGradient,
-              imagePath: 'assets/images/present.png',
-              title: 'New Wishlist/Occasion',
+              imagePath: 'assets/images/gift_list.png',
+              imageRight: -9,
+              imageBottom: -6,
+              title: 'New Wishlist',
               subtitle: 'Create a custom category or event',
               onTap: () {
                 Navigator.pop(context);
