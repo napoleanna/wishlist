@@ -9,7 +9,6 @@ class WishlistFormBody extends StatelessWidget {
   final String? selectedImage;
   final bool enableReservations;
   final bool isSaving;
-  final ValueChanged<String> onTitleChanged;
   final ValueChanged<String> onImageSelected;
   final ValueChanged<bool> onReservationsChanged;
   final VoidCallback onSave;
@@ -21,7 +20,6 @@ class WishlistFormBody extends StatelessWidget {
     required this.selectedImage,
     required this.enableReservations,
     required this.isSaving,
-    required this.onTitleChanged,
     required this.onImageSelected,
     required this.onReservationsChanged,
     required this.onSave,
@@ -38,22 +36,18 @@ class WishlistFormBody extends StatelessWidget {
       key: formKey,
       child: Column(
         children: [
-          // 1. Верхняя аватарка и заголовок
           WishlistHeaderAvatar(
             selectedImage: selectedImage,
             isDarkMode: isDarkMode,
           ),
           const SizedBox(height: 20),
 
-          // 2. Поле ввода названия
           WishlistNameInput(
             titleController: titleController,
-            onTitleChanged: onTitleChanged,
             isDarkMode: isDarkMode,
           ),
           const SizedBox(height: 16),
 
-          // 3. Карусель выбора аватаров
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
@@ -74,7 +68,6 @@ class WishlistFormBody extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // 4. Переключатель резерваций
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
@@ -116,14 +109,14 @@ class WishlistFormBody extends StatelessWidget {
           ),
           const SizedBox(height: 30),
 
-          // 5. Кнопка сохранения
           SizedBox(
             width: double.infinity,
             height: 56,
             child: ElevatedButton(
-              onPressed: onSave,
+              onPressed: isSaving ? null : onSave,
               style: ElevatedButton.styleFrom(
                 backgroundColor: customButtonColor,
+                disabledBackgroundColor: customButtonColor.withValues(alpha: 0.75),
                 elevation: 2,
                 shadowColor: customButtonColor.withValues(alpha: 0.4),
                 shape: RoundedRectangleBorder(

@@ -61,11 +61,6 @@ class _WishlistCreationScreenState extends State<WishlistCreationScreen> {
 
 
   @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   void dispose() {
     _titleController.dispose();
     super.dispose();
@@ -90,9 +85,6 @@ class _WishlistCreationScreenState extends State<WishlistCreationScreen> {
           selectedImage: _selectedImage,
           enableReservations: _enableReservations,
           isSaving: _isSaving,
-          onTitleChanged: (val) {
-            _titleController.text = val;
-          },
           onReservationsChanged: (val) => setState(() => _enableReservations = val),
           onImageSelected: (image) {
             setState(() {

@@ -53,11 +53,10 @@ class _MyWishesListState extends State<MyWishesList>
           itemCount: activeLists.length,
           itemBuilder: (context, index) {
             final wishlist = activeLists[index];
-            final String displayImage = (
-                wishlist.image != null && wishlist.image!.isNotEmpty)
+            final String displayImage =
+            wishlist.image != null && wishlist.image!.isNotEmpty
                 ? wishlist.image!
-                : (GiftReasonHelper.reasonImages[wishlist.title] ??
-                'assets/images/gift_box_screensaver.png');
+                : 'assets/images/gift_box_screensaver.png';
             return GestureDetector(
               onLongPress: () => _showDeleteWishlistDialog(context, wishlist),
               child: ReasonTile(

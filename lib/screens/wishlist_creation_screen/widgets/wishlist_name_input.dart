@@ -2,13 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 class WishlistNameInput extends StatelessWidget {
   final TextEditingController titleController;
-  final ValueChanged<String> onTitleChanged;
   final bool isDarkMode;
 
   const WishlistNameInput({
     super.key,
     required this.titleController,
-    required this.onTitleChanged,
     required this.isDarkMode,
   });
 
@@ -68,7 +66,6 @@ class WishlistNameInput extends StatelessWidget {
                 horizontal: 16,
               ),
             ),
-            onChanged: onTitleChanged,
             validator: (value) =>
             value == null || value.trim().isEmpty
                 ? 'Please enter a name'

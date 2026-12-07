@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:wishlist/models/wish.dart';
+import 'package:wishlist/screens/reason_wish_list_screen/widgets/reason_wish_list_dialogs.dart';
 
 import '../../firebase_data/firestore_service.dart';
 import '../../widgets/wish_card.dart';
@@ -7,37 +8,49 @@ import '../wish_creation_screen/wish_creation_screen.dart';
 import 'widgets/add_wish_button.dart';
 import 'widgets/reason_wish_list_header.dart';
 
-class ReasonWishListScreen extends StatelessWidget {
+class ReasonWishListScreen extends StatefulWidget {
   final String listId;
   final String title;
   final String userId;
-
+  final String? initialImage;
 
   const ReasonWishListScreen({
     super.key,
     required this.listId,
     required this.title,
     required this.userId,
+    this.initialImage,
   });
 
   @override
-  Widget build(BuildContext context) {
-    final firestoreService = FirestoreService();
+  State<ReasonWishListScreen> createState() => _ReasonWishListScreenState();
+}
 
+class _ReasonWishListScreenState extends State<ReasonWishListScreen> {
+  final _firestoreService = FirestoreService();
+  late String _currentTitle;
+  late String? _currentImage;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentTitle = widget.title;
+    _currentImage = widget.initialImage;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF0EEFF),
-
       body: SafeArea(
         child: StreamBuilder<List<Wish>>(
-          stream: firestoreService.getWishesByListId(
-            userId,
-            listId,
+          stream: _firestoreService.getWishesByListId(
+            widget.userId,
+            widget.listId,
           ),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(
-                child: CircularProgressIndicator(),
-              );
+              return const Center(child: CircularProgressIndicator());
             }
 
             final wishes = snapshot.data ?? [];
@@ -45,62 +58,71 @@ class ReasonWishListScreen extends StatelessWidget {
             return Column(
               children: [
                 ReasonWishListHeader(
-                  title: title,
+                  title: _currentTitle,
                   wishCount: wishes.length,
-                  onDelete: () => _confirmAndDeleteWishlist(context, firestoreService),
+                  onEditName: () => ReasonWishListDialogs.showEditNameDialog(
+                    context: context,
+                    firestoreService: _firestoreService,
+                    userId: widget.userId,
+                    listId: widget.listId,
+                    currentTitle: _currentTitle,
+                    currentImage: _currentImage,
+                    isMounted: mounted,
+                    onUpdated: (newTitle) =>
+                        setState(() => _currentTitle = newTitle),
+                  ),
+                  onEditPhoto: () => ReasonWishListDialogs.showEditPhotoDialog(
+                    context: context,
+                    firestoreService: _firestoreService,
+                    userId: widget.userId,
+                    listId: widget.listId,
+                    currentTitle: _currentTitle,
+                    currentImage: _currentImage,
+                    isMounted: mounted,
+                    onUpdated: (newImage) =>
+                        setState(() => _currentImage = newImage),
+                  ),
+                  onSelectWishes: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Selection mode coming next')),
+                    );
+                  },
+                  onDelete: () => ReasonWishListDialogs.showDeleteWishlistDialog(
+                    context: context,
+                    firestoreService: _firestoreService,
+                    userId: widget.userId,
+                    listId: widget.listId,
+                    currentTitle: _currentTitle,
+                  ),
                 ),
-
                 Expanded(
                   child: wishes.isEmpty
                       ? _buildEmptyState()
-                      : _buildWishList(
-                    context,
-                    wishes,
-                    firestoreService,
-                  ),
+                      : _buildWishList(context, wishes),
                 ),
               ],
             );
           },
         ),
       ),
-
       floatingActionButton: AddWishButton(
-        userId: userId,
-        listId: listId,
+        userId: widget.userId,
+        listId: widget.listId,
       ),
-
-      floatingActionButtonLocation:
-      FloatingActionButtonLocation.centerFloat,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 
-  Widget _buildWishList(
-      BuildContext context,
-      List<Wish> wishes,
-      FirestoreService firestoreService,
-      ) {
+  Widget _buildWishList(BuildContext context, List<Wish> wishes) {
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(
-        10,
-        10,
-        10,
-        100,
-      ),
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 100),
       itemCount: wishes.length,
       itemBuilder: (context, index) {
         final wish = wishes[index];
-
         return WishCard(
           wish: wish,
-          onEdit: () => _openEditWish(
-            context,
-            wish,
-          ),
-          onDelete: () => firestoreService.deleteWish(
-            userId,
-            wish.id,
-          ),
+          onEdit: () => _openEditWish(context, wish),
+          onDelete: () => _firestoreService.deleteWish(widget.userId, wish.id),
         );
       },
     );
@@ -109,68 +131,23 @@ class ReasonWishListScreen extends StatelessWidget {
   Widget _buildEmptyState() {
     return const Center(
       child: Padding(
-        padding: EdgeInsets.only(
-          bottom: 80,
-        ),
+        padding: EdgeInsets.only(bottom: 80),
         child: Text(
           'No wishes yet',
-          style: TextStyle(
-            color: Color(0xFF8E79A8),
-            fontSize: 17,
-          ),
+          style: TextStyle(color: Color(0xFF8E79A8), fontSize: 17),
         ),
       ),
     );
   }
 
-  void _openEditWish(
-      BuildContext context,
-      Wish wish,
-      ) {
+  void _openEditWish(BuildContext context, Wish wish) {
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => WishCreationScreen(
-          userId: userId,
+          userId: widget.userId,
           existingWish: wish,
         ),
-      ),
-    );
-  }
-
-  void _confirmAndDeleteWishlist(BuildContext context, FirestoreService firestoreService) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete Wishlist'),
-        content: Text('Are you sure you want to delete "$title" and all its contents?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () async {
-              Navigator.pop(context);
-              try {
-                await firestoreService.deleteWishlist(userId, listId);
-                if (context.mounted) {
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Wishlist deleted')),
-                  );
-                }
-              } catch (e) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Error: $e')),
-                  );
-                }
-              }
-            },
-            child: const Text('Delete', style: TextStyle(color: Colors.red)),
-          ),
-        ],
       ),
     );
   }
