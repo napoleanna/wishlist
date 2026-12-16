@@ -1,6 +1,9 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wishlist/firebase_data/firestore_service.dart';
 import 'package:wishlist/models/wish_list.dart';
+import 'package:wishlist/screens/reason_wish_list_screen/widgets/visibility_dialog.dart';
 import 'package:wishlist/screens/wishlist_creation_screen/widgets/wishlist_image_picker.dart';
 
 class ReasonWishListDialogs {
@@ -175,6 +178,35 @@ class ReasonWishListDialogs {
     );
   }
 
+  static Future<void> showEditVisibilityDialog({
+    required BuildContext context,
+    required FirestoreService firestoreService,
+    required String userId,
+    required String listId,
+    required String currentTitle,
+    required String? currentImage,
+    required bool currentIsPublic,
+    required List<String> currentAllowedUserIds,
+    required bool isMounted,
+    required void Function(bool newIsPublic, List<String> newAllowedUserIds)
+    onUpdated,
+  }) async {
+    await showDialog(
+      context: context,
+      builder: (_) => WishlistVisibilityDialog(
+        firestoreService: firestoreService,
+        userId: userId,
+        listId: listId,
+        currentTitle: currentTitle,
+        currentImage: currentImage,
+        currentIsPublic: currentIsPublic,
+        currentAllowedUserIds: currentAllowedUserIds,
+        isMounted: isMounted,
+        onUpdated: onUpdated,
+      ),
+    );
+  }
+
   static Future<void> showDeleteWishlistDialog({
     required BuildContext context,
     required FirestoreService firestoreService,
@@ -220,3 +252,4 @@ class ReasonWishListDialogs {
     );
   }
 }
+

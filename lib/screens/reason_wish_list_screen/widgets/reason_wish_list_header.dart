@@ -4,35 +4,39 @@ enum WishlistMenuAction {
   editName,
   editPhoto,
   selectWishes,
+  editVisibility,
   deleteWishlist,
 }
 
 class ReasonWishListHeader extends StatelessWidget {
   final String title;
   final int wishCount;
+  final bool isPublic;
   final VoidCallback onEditName;
   final VoidCallback onEditPhoto;
   final VoidCallback onSelectWishes;
+  final VoidCallback onEditVisibility;
   final VoidCallback onDelete;
 
   const ReasonWishListHeader({
     super.key,
     required this.title,
     required this.wishCount,
+    required this.isPublic,
     required this.onEditName,
     required this.onEditPhoto,
     required this.onSelectWishes,
+    required this.onEditVisibility,
     required this.onDelete,
   });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8,),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: Row(
         children: [
           _buildBackButton(context),
-
           Expanded(
             child: Column(
               children: [
@@ -60,7 +64,6 @@ class ReasonWishListHeader extends StatelessWidget {
             ),
           ),
           _buildMoreMenuButton(context),
-
         ],
       ),
     );
@@ -83,7 +86,7 @@ class ReasonWishListHeader extends StatelessWidget {
       ),
       child: PopupMenuButton<WishlistMenuAction>(
         padding: EdgeInsets.zero,
-        icon: Icon(
+        icon: const Icon(
           Icons.more_horiz,
           size: 22,
           color: Color(0xFF76539F),
@@ -102,13 +105,16 @@ class ReasonWishListHeader extends StatelessWidget {
             case WishlistMenuAction.selectWishes:
               onSelectWishes();
               break;
+            case WishlistMenuAction.editVisibility:
+              onEditVisibility();
+              break;
             case WishlistMenuAction.deleteWishlist:
               onDelete();
               break;
           }
         },
-        itemBuilder: (context) => const [
-          PopupMenuItem(
+        itemBuilder: (context) => [
+          const PopupMenuItem(
             value: WishlistMenuAction.editName,
             child: Row(
               children: [
@@ -118,7 +124,7 @@ class ReasonWishListHeader extends StatelessWidget {
               ],
             ),
           ),
-          PopupMenuItem(
+          const PopupMenuItem(
             value: WishlistMenuAction.editPhoto,
             child: Row(
               children: [
@@ -128,23 +134,44 @@ class ReasonWishListHeader extends StatelessWidget {
               ],
             ),
           ),
-          PopupMenuItem(
+          const PopupMenuItem(
             value: WishlistMenuAction.selectWishes,
             child: Row(
               children: [
-                Icon(Icons.checklist_rounded, size: 20, color: Color(0xFF76539F)),
+                Icon(Icons.checklist_rounded,
+                    size: 20, color: Color(0xFF76539F)),
                 SizedBox(width: 10),
                 Text('Select wishes'),
               ],
             ),
           ),
           PopupMenuItem(
+            value: WishlistMenuAction.editVisibility,
+            child: Row(
+              children: [
+                Icon(
+                  isPublic ? Icons.public : Icons.lock_outline,
+                  size: 20,
+                  color: const Color(0xFF76539F),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Visibility: ${isPublic ? 'Public' : 'Private'}',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const PopupMenuItem(
             value: WishlistMenuAction.deleteWishlist,
             child: Row(
               children: [
                 Icon(Icons.delete_outline, size: 20, color: Colors.redAccent),
                 SizedBox(width: 10),
-                Text('Delete wishlist', style: TextStyle(color: Colors.redAccent)),
+                Text('Delete wishlist',
+                    style: TextStyle(color: Colors.redAccent)),
               ],
             ),
           ),
@@ -152,7 +179,6 @@ class ReasonWishListHeader extends StatelessWidget {
       ),
     );
   }
-
 
   Widget _buildBackButton(BuildContext context) {
     return Container(

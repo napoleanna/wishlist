@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:wishlist/data/gift_reasons.dart';
 import 'package:wishlist/firebase_data/firestore_service.dart';
 import 'package:wishlist/models/wish_list.dart';
 import 'package:wishlist/screens/wishlist_creation_screen/widgets/wishlist_form_body.dart';
@@ -20,9 +19,9 @@ class _WishlistCreationScreenState extends State<WishlistCreationScreen> {
 
   String? _selectedImage = 'assets/images/present.png';
   bool _enableReservations = false;
+  bool _isPublic = true;
+  List<String> _allowedUserIds = [];
   bool _isSaving = false;
-
-
 
   Future<void> _saveWishlist() async {
     if (!_formKey.currentState!.validate()) return;
@@ -38,6 +37,8 @@ class _WishlistCreationScreenState extends State<WishlistCreationScreen> {
       title: title,
       image: _selectedImage,
       enableReservations: _enableReservations,
+      isPublic: _isPublic,
+      allowedUserIds: _isPublic ? const [] : _allowedUserIds,
     );
 
     try {
@@ -84,8 +85,21 @@ class _WishlistCreationScreenState extends State<WishlistCreationScreen> {
           titleController: _titleController,
           selectedImage: _selectedImage,
           enableReservations: _enableReservations,
+          isPublic: _isPublic,
+          allowedUserIds: _allowedUserIds,
           isSaving: _isSaving,
-          onReservationsChanged: (val) => setState(() => _enableReservations = val),
+          onReservationsChanged: (val) =>
+              setState(() => _enableReservations = val),
+          onVisibilityChanged: (val) {
+            setState(() {
+              _isPublic = val;
+              if (val) {
+                _allowedUserIds = [];
+              }
+            });
+          },
+          onAllowedUsersChanged: (ids) =>
+              setState(() => _allowedUserIds = ids),
           onImageSelected: (image) {
             setState(() {
               _selectedImage = image;

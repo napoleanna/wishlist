@@ -6,6 +6,8 @@ class Wishlist {
   final String title;
   final String? image;
   final bool enableReservations;
+  final bool isPublic;
+  final List<String> allowedUserIds;
   final DateTime createdAt;
 
   Wishlist({
@@ -14,6 +16,8 @@ class Wishlist {
     required this.title,
     this.image,
     this.enableReservations = false,
+    this.isPublic = true,
+    this.allowedUserIds = const [],
     DateTime? createdAt,
 }) : createdAt = createdAt ?? DateTime.now();
 
@@ -23,6 +27,8 @@ class Wishlist {
      'title' : title,
      'image' : image,
      'enableReservations' : enableReservations,
+     'isPublic': isPublic,
+     'allowedUserIds': allowedUserIds,
      'createdAt' : Timestamp.fromDate(createdAt),
    };
  }
@@ -34,6 +40,8 @@ class Wishlist {
         title: map['title'] ?? '',
         image: map['image'],
         enableReservations: map['enableReservations'] ?? false,
+        isPublic: map['isPublic'] ?? true,
+        allowedUserIds: List<String>.from(map['allowedUserIds'] ?? const []),
         createdAt: map['createdAt'] != null
             ? (map['createdAt'] as Timestamp).toDate()
             : DateTime.now(),
@@ -46,6 +54,8 @@ class Wishlist {
     String? title,
     String? image,
     bool? enableReservations,
+    bool? isPublic,
+    List<String>? allowedUserIds,
     DateTime? createdAt,
 }) {
     return Wishlist(
@@ -54,6 +64,8 @@ class Wishlist {
         title: title ?? this.title,
         image: image ?? this.image,
         enableReservations: enableReservations ?? this.enableReservations,
+        isPublic: isPublic ?? this.isPublic,
+        allowedUserIds: allowedUserIds ?? this.allowedUserIds,
         createdAt: createdAt ?? this.createdAt,
     );
  }
